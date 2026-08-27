@@ -1,0 +1,19 @@
+(() => {
+  const scrollHost=document.querySelector('#chart-scroll'),svg=d3.select('#chart'),empty=d3.select('#empty'),tip=d3.select('#tooltip');let roots=[];const pixelsPerMs=2.5;
+  const flatten=(nodes,out=[])=>{nodes.forEach(n=>{out.push(n);flatten(n.children||[],out)});return out};
+  function draw(){
+    const viewportWidth=Math.max(320,scrollHost.clientWidth),height=Math.max(240,scrollHost.clientHeight),margin={top:24,right:30,bottom:25,left:62};
+    const nodes=flatten(roots),threads=[...new Set(nodes.map(n=>n.threadId))].sort((a,b)=>a-b); empty.style('display',nodes.length?'none':'block'); if(!nodes.length){svg.selectAll('*').remove();return}
+    const max=Math.max(1,d3.max(nodes,d=>d.startMs+Math.max(d.durationMs,1))),maxDepth=Math.max(0,d3.max(nodes,d=>d.depth));const width=Math.max(viewportWidth,margin.left+margin.right+max*pixelsPerMs);svg.attr('width',width).attr('height',height).attr('viewBox',null);const laneHeight=Math.max(24,(height-margin.top-margin.bottom)/Math.max(1,threads.length));
+    const x=d3.scaleLinear().domain([0,max]).range([margin.left,width-margin.right]); const color=d3.scaleOrdinal(d3.schemeTableau10); const threadIndex=new Map(threads.map((t,i)=>[t,i]));
+    const chart=svg.selectAll('g.viewport').data([null]).join('g').attr('class','viewport'); chart.selectAll('g.axis').data([null]).join('g').attr('class','axis').attr('transform',`translate(0,${height-margin.bottom})`).call(d3.axisBottom(x).ticks(6).tickFormat(d=>`${d} ms`));
+    chart.selectAll('text.lane').data(threads,d=>d).join('text').attr('class','lane').attr('x',4).attr('y',d=>margin.top+threadIndex.get(d)*laneHeight+14).text(d=>`T${d}`);
+    const groups=chart.selectAll('g.call').data(nodes,d=>d.id).join(enter=>{const g=enter.append('g').attr('class','call');g.append('rect').attr('class','node');g.append('text').attr('class','label');return g});
+    groups.attr('transform',d=>`translate(${x(d.startMs)},${margin.top+threadIndex.get(d.threadId)*laneHeight+d.depth*18})`);
+    groups.select('rect').attr('width',d=>Math.max(2,x(d.startMs+Math.max(d.durationMs,1))-x(d.startMs))).attr('height',16).attr('fill',d=>color(d.name)).on('mousemove',(event,d)=>tip.style('display','block').style('left',`${event.pageX+12}px`).style('top',`${event.pageY+12}px`).text(`${d.name}\nDuration: ${d.durationMs.toFixed(2)} ms\nSelf: ${d.selfDurationMs.toFixed(2)} ms\nThread: ${d.threadId}\nMemory before: ${d.memoryBefore.toLocaleString()} bytes\nMemory after: ${d.memoryAfter.toLocaleString()} bytes\nMemory delta: ${d.memoryDelta.toLocaleString()} bytes${d.fileName?`\nCall line: ${d.fileName}${d.lineNumber?`:${d.lineNumber}`:''}`:''}`)).on('mouseleave',()=>tip.style('display','none')).on('click',(event,d)=>window.chrome.webview.postMessage({type:'methodSelected',payload:{methodId:d.id}}));
+    groups.select('text').attr('x',4).attr('y',12).text(d=>`${d.name} ${d.durationMs.toFixed(1)}ms`).each(function(d){const available=Math.max(0,x(d.startMs+Math.max(d.durationMs,1))-x(d.startMs)-7);if(this.getComputedTextLength()>available)d3.select(this).text(available>20?'…':'')});
+    const zoom=d3.zoom().scaleExtent([1,12]).translateExtent([[margin.left,0],[width-margin.right,height]]).on('zoom',event=>{const zx=event.transform.rescaleX(x); groups.attr('transform',d=>`translate(${zx(d.startMs)},${margin.top+threadIndex.get(d.threadId)*laneHeight+d.depth*18})`);groups.select('rect').attr('width',d=>Math.max(2,zx(d.startMs+Math.max(d.durationMs,1))-zx(d.startMs)));chart.select('.axis').call(d3.axisBottom(zx).ticks(Math.max(6,Math.floor(width/160))).tickFormat(d=>`${Math.round(d)} ms`))}); svg.call(zoom);
+    requestAnimationFrame(()=>{scrollHost.scrollLeft=scrollHost.scrollWidth-scrollHost.clientWidth});
+  }
+  window.chrome.webview.addEventListener('message',event=>{if(event.data?.type==='traceUpdate'){roots=event.data.payload||[];draw()}}); window.addEventListener('resize',draw);
+})();

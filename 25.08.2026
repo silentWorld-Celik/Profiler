@@ -1,0 +1,1190 @@
+# 1. C# Foundations Required for VSSDK
+
+* [ ] LINQ basics
+
+* [ ] `IDisposable`
+
+# 2. WPF Fundamentals
+
+* [ ] Understand what WPF is
+* [ ] XAML syntax
+* [ ] `UserControl`
+* [ ] `Window`
+* [ ] `Grid`
+* [ ] `StackPanel`
+* [ ] `DockPanel`
+* [ ] `Border`
+* [ ] `TextBlock`
+* [ ] `TextBox`
+* [ ] `Button`
+* [ ] `ListView`
+* [ ] `ListBox`
+* [ ] `TreeView`
+* [ ] `ItemsControl`
+* [ ] `ComboBox`
+* [ ] `TabControl`
+* [ ] `DataGrid`
+* [ ] `ScrollViewer`
+* [ ] `ProgressBar`
+* [ ] Resources
+* [ ] Styles
+* [ ] Templates
+* [ ] `DataTemplate`
+* [ ] `HierarchicalDataTemplate`
+
+# 3. WPF Layout System
+
+* [ ] Rows and columns
+* [ ] `Grid.Row`
+* [ ] `Grid.Column`
+* [ ] `RowDefinition`
+* [ ] `ColumnDefinition`
+* [ ] `Auto`
+* [ ] `*`
+* [ ] Fixed sizes
+* [ ] Margin
+* [ ] Padding
+* [ ] Horizontal alignment
+* [ ] Vertical alignment
+* [ ] Minimum/maximum sizes
+* [ ] Responsive resizing
+* [ ] Scrollable layouts
+
+# 4. WPF DataContext
+
+* [ ] Understand `DataContext`
+* [ ] Setting `DataContext` from C#
+* [ ] Setting `DataContext` from XAML
+* [ ] DataContext inheritance
+* [ ] Parent → child DataContext propagation
+* [ ] DataContext inside `DataTemplate`
+* [ ] DataContext inside `ListView`
+* [ ] DataContext inside `TreeView`
+* [ ] Understanding why item templates change context
+* [ ] Binding to nested objects
+* [ ] Binding to parent DataContext
+* [ ] `RelativeSource`
+* [ ] `ElementName`
+* [ ] `AncestorType`
+
+Understand this extremely well:
+
+```text
+ToolWindowPane
+    ↓
+UserControl
+    ↓
+DataContext
+    ↓
+WindowDataViewModel
+```
+
+# 5. WPF Binding
+
+* [ ] `{Binding PropertyName}`
+* [ ] `Binding Path`
+* [ ] `OneWay`
+* [ ] `TwoWay`
+* [ ] `OneTime`
+* [ ] `OneWayToSource`
+* [ ] `UpdateSourceTrigger`
+* [ ] Binding nested properties
+* [ ] Binding collections
+* [ ] Binding selected items
+* [ ] Binding command parameters
+* [ ] Binding converters
+* [ ] `IValueConverter`
+* [ ] `StringFormat`
+* [ ] Fallback values
+* [ ] Null handling
+* [ ] Debugging binding errors
+
+# 6. `INotifyPropertyChanged`
+
+* [ ] Understand why normal properties don't automatically refresh UI
+* [ ] `INotifyPropertyChanged`
+* [ ] `PropertyChangedEventHandler`
+* [ ] `PropertyChangedEventArgs`
+* [ ] Raising `PropertyChanged`
+* [ ] `CallerMemberName`
+* [ ] Backing fields
+* [ ] Property setter notification
+* [ ] Avoid unnecessary notifications
+
+Be comfortable implementing:
+
+```csharp
+public class MethodCall : INotifyPropertyChanged
+{
+    private double _duration;
+
+    public double Duration
+    {
+        get => _duration;
+        set
+        {
+            if (_duration == value)
+                return;
+
+            _duration = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+```
+
+# 7. `ObservableCollection<T>`
+
+* [ ] Understand `ObservableCollection<T>`
+* [ ] Difference between `List<T>` and `ObservableCollection<T>`
+* [ ] Collection change notifications
+* [ ] `.Add()`
+* [ ] `.Remove()`
+* [ ] `.Clear()`
+* [ ] `.Insert()`
+* [ ] `.Move()`
+* [ ] `CollectionChanged`
+* [ ] `NotifyCollectionChangedEventHandler`
+
+Understand the distinction:
+
+```text
+ObservableCollection
+    → collection structure changed
+
+INotifyPropertyChanged
+    → property of an item changed
+```
+
+# 8. Nested Data Models
+
+* [ ] Objects containing other objects
+* [ ] Objects containing collections
+* [ ] Nested ViewModels
+* [ ] Recursive models
+* [ ] Parent-child relationships
+
+Example architecture:
+
+```text
+WindowDataViewModel
+    ↓
+ObservableCollection<ThreadItem>
+    ↓
+ThreadItem
+    ↓
+ObservableCollection<MethodCall>
+```
+
+# 9. Recursive Method Trees
+
+For your analyzer:
+
+* [ ] Recursive classes
+* [ ] Parent references
+* [ ] Child collections
+* [ ] Root node concept
+* [ ] Leaf node concept
+
+Example:
+
+```csharp
+public class MethodCall
+{
+    public string MethodName { get; set; }
+
+    public ObservableCollection<MethodCall> Children { get; }
+        = new();
+}
+```
+
+Understand:
+
+```text
+Main()
+├── Load()
+│   ├── ReadFile()
+│   └── Parse()
+└── Save()
+```
+
+# 10. `TreeView`
+
+* [ ] `TreeView`
+* [ ] `TreeViewItem`
+* [ ] `HierarchicalDataTemplate`
+* [ ] Recursive `ItemsSource`
+* [ ] Selected node
+* [ ] Expanded/collapsed state
+* [ ] Tree virtualization
+* [ ] Large trees
+* [ ] TreeView performance
+
+For your project this is especially important.
+
+# 11. MVVM
+
+Understand the responsibilities of:
+
+* [ ] Model
+* [ ] View
+* [ ] ViewModel
+
+### Model
+
+* [ ] Runtime data
+* [ ] Method data
+* [ ] Trace data
+
+### ViewModel
+
+* [ ] UI state
+* [ ] Observable collections
+* [ ] Selected method
+* [ ] Commands
+* [ ] Filtering
+* [ ] Transformation of runtime data for presentation
+
+### View
+
+* [ ] XAML
+* [ ] Binding
+* [ ] Layout
+* [ ] Display only
+
+Understand:
+
+```text
+Model
+   ↓
+ViewModel
+   ↓ binding
+View
+```
+
+# 12. `ICommand`
+
+* [ ] `ICommand`
+* [ ] `Execute`
+* [ ] `CanExecute`
+* [ ] `CanExecuteChanged`
+* [ ] RelayCommand
+* [ ] DelegateCommand
+* [ ] Command parameters
+* [ ] Async commands
+* [ ] Enable/disable buttons through `CanExecute`
+
+Example:
+
+```text
+Button
+   ↓
+Command
+   ↓
+ViewModel
+   ↓
+Service
+```
+
+# 13. Code-Behind vs MVVM
+
+* [ ] Understand code-behind
+* [ ] WPF routed events
+* [ ] `Click`
+* [ ] `SelectionChanged`
+* [ ] `Loaded`
+* [ ] `Unloaded`
+* [ ] Know when code-behind is appropriate
+* [ ] Know when ViewModel command is better
+* [ ] Avoid business logic inside XAML code-behind
+
+# 14. Classic Visual Studio Extension Architecture
+
+Learn these concepts:
+
+* [ ] VSIX
+* [ ] VSSDK
+* [ ] Extension package
+* [ ] `AsyncPackage`
+* [ ] Package initialization
+* [ ] `[PackageRegistration]`
+* [ ] `[ProvideMenuResource]`
+* [ ] `[ProvideToolWindow]`
+* [ ] `[Guid]`
+* [ ] `.vsixmanifest`
+* [ ] `.vsct`
+* [ ] Experimental Visual Studio instance
+
+Architecture:
+
+```text
+VSIX
+ ↓
+AsyncPackage
+ ↓
+Commands / ToolWindows / Services
+```
+
+# 15. `AsyncPackage`
+
+* [ ] Why modern classic VSSDK extensions use `AsyncPackage`
+* [ ] `InitializeAsync`
+* [ ] `CancellationToken`
+* [ ] Background initialization
+* [ ] UI-thread switching
+* [ ] Service acquisition
+* [ ] Package lifecycle
+
+Typical structure:
+
+```csharp
+[PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
+public sealed class MyPackage : AsyncPackage
+{
+    protected override async Task InitializeAsync(
+        CancellationToken cancellationToken,
+        IProgress<ServiceProgressData> progress)
+    {
+    }
+}
+```
+
+# 16. Visual Studio Commands
+
+* [ ] Commands
+* [ ] Command IDs
+* [ ] Command sets
+* [ ] `.vsct`
+* [ ] Menus
+* [ ] Groups
+* [ ] Buttons
+* [ ] Placement
+* [ ] `OleMenuCommand`
+* [ ] `OleMenuCommandService`
+* [ ] Command execution
+* [ ] Command visibility
+* [ ] Command enable/disable s
+* [ ] tate
+* [ ] Opening a ToolWindow from a command
+
+# 17. ToolWindowPane
+
+Master:
+
+* [ ] `ToolWindowPane`
+* [ ] `Content`
+* [ ] `Caption`
+* [ ] Tool window GUID
+* [ ] `[ProvideToolWindow]`
+* [ ] Creating tool windows
+* [ ] Opening tool windows
+* [ ] Multiple instances
+* [ ] ToolWindow lifecycle
+* [ ] Closing/reopening
+* [ ] State persistence
+
+Understand:
+
+```csharp
+public class AnalyzerToolWindow : ToolWindowPane
+{
+    public AnalyzerToolWindow() : base(null)
+    {
+        Caption = "Analyzer";
+
+        Content = new AnalyzerControl
+        {
+            DataContext = new WindowDataViewModel()
+        };
+    }
+}
+```
+
+# 18. UserControl
+
+* [ ] XAML `UserControl`
+* [ ] `.xaml.cs`
+* [ ] Constructor
+* [ ] `InitializeComponent()`
+* [ ] DataContext
+* [ ] Resources
+* [ ] Styles
+* [ ] Events
+* [ ] Lifecycle
+
+# 19. ToolWindow → ViewModel Lifecycle
+
+Understand where your ViewModel should live.
+
+* [ ] Constructor-created ViewModel
+* [ ] Stored ViewModel field
+* [ ] Accessing ViewModel later
+* [ ] Avoid accidentally creating multiple ViewModels
+* [ ] Lifetime matching ToolWindow
+* [ ] Cleanup on disposal
+
+Typical:
+
+```text
+AnalyzerToolWindow
+    |
+    ├── AnalyzerControl
+    |
+    └── WindowDataViewModel
+```
+
+# 20. Publisher / Subscriber Architecture
+
+Master events beyond the basics:
+
+* [ ] Provider/publisher
+* [ ] Subscriber
+* [ ] Custom EventArgs
+* [ ] Multiple subscribers
+* [ ] Event unsubscribing
+* [ ] Object lifetimes
+* [ ] Memory leaks caused by events
+* [ ] Event aggregation concepts
+
+For your analyzer:
+
+```text
+RuntimeTraceProvider
+       |
+       | MethodEntered
+       | MethodExited
+       ↓
+AnalyzerViewModel
+```
+
+# 21. Connecting Events to ObservableCollection
+
+Master this flow:
+
+```text
+runtime event
+    ↓
+event handler
+    ↓
+ViewModel
+    ↓
+ObservableCollection.Add()
+    ↓
+CollectionChanged
+    ↓
+WPF binding engine
+    ↓
+UI updates
+```
+
+Practice creating:
+
+```csharp
+private void OnMethodCalled(
+    object? sender,
+    MethodCallEventArgs e)
+{
+    MethodCalls.Add(new MethodCall
+    {
+        MethodName = e.MethodName
+    });
+}
+```
+
+# 22. Threading — Extremely Important
+
+For a runtime analyzer, this becomes essential.
+
+Learn:
+
+* [ ] UI thread
+* [ ] Worker thread
+* [ ] Thread affinity
+* [ ] Why WPF UI objects belong to the UI thread
+* [ ] `Dispatcher`
+* [ ] `Dispatcher.Invoke`
+* [ ] `Dispatcher.BeginInvoke`
+* [ ] `Dispatcher.InvokeAsync`
+* [ ] `SynchronizationContext`
+* [ ] Race conditions
+* [ ] Locks
+* [ ] `lock`
+* [ ] Concurrent collections
+
+Do not assume this is safe:
+
+```csharp
+MethodCalls.Add(call);
+```
+
+if the event came from another thread.
+
+# 23. Visual Studio Threading Model
+
+Especially for VSSDK:
+
+* [ ] `ThreadHelper`
+* [ ] `ThreadHelper.ThrowIfNotOnUIThread()`
+* [ ] `JoinableTaskFactory`
+* [ ] `SwitchToMainThreadAsync`
+* [ ] Avoid blocking `.Result`
+* [ ] Avoid `.Wait()`
+* [ ] Deadlocks
+* [ ] Async APIs
+* [ ] UI-thread-only Visual Studio APIs
+
+Typical pattern:
+
+```csharp
+await ThreadHelper.JoinableTaskFactory
+    .SwitchToMainThreadAsync(cancellationToken);
+```
+
+# 24. Dependency Separation
+
+Don't eventually put everything into your ToolWindow.
+
+Learn to separate:
+
+```text
+ToolWindow
+    ↓
+ViewModel
+    ↓
+AnalyzerService
+    ↓
+TraceProvider
+```
+
+* [ ] UI layer
+* [ ] ViewModel layer
+* [ ] Service layer
+* [ ] Data/model layer
+* [ ] Infrastructure layer
+
+# 25. Visual Studio Services
+
+Learn how classic VSSDK exposes VS functionality:
+
+* [ ] `GetServiceAsync`
+* [ ] Global Visual Studio services
+* [ ] Service interfaces
+* [ ] `SVsSolution`
+* [ ] `IVsSolution`
+* [ ] `SVsShell`
+* [ ] `IVsUIShell`
+* [ ] `IVsMonitorSelection`
+* [ ] `IVsRunningDocumentTable`
+* [ ] `IVsHierarchy`
+* [ ] `IVsProject`
+
+Don't memorize every interface.
+
+Understand the service architecture first.
+
+# 26. DTE / EnvDTE
+
+Learn enough to recognize:
+
+* [ ] `DTE`
+* [ ] `DTE2`
+* [ ] Solution
+* [ ] Projects
+* [ ] ProjectItems
+* [ ] Documents
+* [ ] ActiveDocument
+* [ ] SolutionBuild
+* [ ] Debugger
+* [ ] Commands
+
+Also learn:
+
+* [ ] Why `EnvDTE` is old
+* [ ] Why it is convenient
+* [ ] Why lower-level VS APIs may sometimes be preferable
+* [ ] Threading restrictions around DTE
+
+# 27. Solution and Project Events
+
+* [ ] Solution opened
+* [ ] Solution closed
+* [ ] Project loaded
+* [ ] Project unloaded
+* [ ] Document opened
+* [ ] Document closed
+* [ ] Build started
+* [ ] Build completed
+
+Relevant architecture:
+
+```text
+Visual Studio
+    ↓ event
+Your service
+    ↓
+ViewModel
+    ↓
+UI
+```
+
+# 28. Build Events
+
+Since your analyzer interacts with running projects:
+
+* [ ] Build lifecycle
+* [ ] Solution build events
+* [ ] Build started
+* [ ] Project build
+* [ ] Build succeeded
+* [ ] Build failed
+* [ ] Output binaries
+* [ ] DLL
+* [ ] EXE
+* [ ] PDB files
+
+# 29. Assembly Fundamentals
+
+* [ ] Assembly
+* [ ] `.dll`
+* [ ] `.exe`
+* [ ] Metadata
+* [ ] IL
+* [ ] CLR
+* [ ] Managed code
+* [ ] Native code
+* [ ] Assembly loading
+* [ ] Reflection
+* [ ] Symbols
+* [ ] PDB
+
+# 30. Reflection
+
+Learn:
+
+* [ ] `Assembly`
+* [ ] `Type`
+* [ ] `MethodInfo`
+* [ ] `PropertyInfo`
+* [ ] `GetTypes()`
+* [ ] `GetMethods()`
+* [ ] Attributes
+* [ ] Metadata tokens
+
+Useful for understanding method metadata, but remember:
+
+```text
+Reflection ≠ runtime tracing
+```
+
+Reflection tells you what methods **exist**, not necessarily what methods are currently executing.
+
+# 31. VS Editor Architecture
+
+If you later interact with code:
+
+* [ ] Text buffer
+* [ ] Text snapshot
+* [ ] Text view
+* [ ] Caret
+* [ ] Span
+* [ ] TrackingSpan
+* [ ] Tags
+* [ ] Adornments
+* [ ] Classifiers
+
+# 32. MEF
+
+Classic VS extensibility uses MEF heavily.
+
+Learn:
+
+* [ ] MEF concept
+* [ ] `[Export]`
+* [ ] `[Import]`
+* [ ] `[ImportingConstructor]`
+* [ ] Shared components
+* [ ] Component discovery
+* [ ] MEF lifecycle
+
+Particularly useful for editor extensions.
+
+# 33. Visual Studio Selection Context
+
+Learn how to determine:
+
+* [ ] Active document
+* [ ] Active project
+* [ ] Selected Solution Explorer item
+* [ ] Current file
+* [ ] Current text position
+* [ ] Current solution
+
+# 34. Navigation
+
+Eventually learn:
+
+* [ ] Open a document
+* [ ] Navigate to line
+* [ ] Navigate to method
+* [ ] Highlight source location
+
+This becomes useful when a user clicks:
+
+```text
+OrderService.Calculate()
+```
+
+and your extension navigates to:
+
+```text
+OrderService.cs : line 73
+```
+
+# 35. Commands + Selection
+
+Learn patterns like:
+
+```text
+User selects MethodCall
+       ↓
+Open Source command
+       ↓
+MethodCall.FileName
+MethodCall.LineNumber
+       ↓
+Visual Studio navigation
+```
+
+# 36. Runtime Data Architecture
+
+For your eventual profiler/analyzer, understand the separation:
+
+```text
+Runtime collection
+       ↓
+Raw events
+       ↓
+Processing
+       ↓
+Call tree
+       ↓
+ViewModel
+       ↓
+WPF
+```
+
+Do not make:
+
+```text
+Runtime tracer
+       ↓ directly
+WPF controls
+```
+
+# 37. Producer / Consumer Pattern
+
+Very important for large event streams.
+
+* [ ] Producer
+* [ ] Consumer
+* [ ] Queue
+* [ ] Backpressure
+* [ ] Buffering
+* [ ] Batch processing
+* [ ] Dropped events
+* [ ] Rate limiting
+
+# 38. `Channel<T>`
+
+Eventually learn:
+
+* [ ] `System.Threading.Channels`
+* [ ] `Channel<T>`
+* [ ] Writer
+* [ ] Reader
+* [ ] Bounded channels
+* [ ] Unbounded channels
+* [ ] Async producer
+* [ ] Async consumer
+
+Your eventual architecture may become:
+
+```text
+Runtime
+   ↓
+TraceProvider
+   ↓
+Channel<TraceEvent>
+   ↓
+TraceProcessor
+   ↓
+CallTree
+   ↓
+ViewModel
+```
+
+# 39. Batching UI Updates
+
+Do not eventually update WPF 50,000 times per second.
+
+Learn:
+
+* [ ] Batch events
+* [ ] Buffer updates
+* [ ] Periodic UI refresh
+* [ ] Separate raw model from displayed model
+* [ ] UI virtualization
+* [ ] Throttling
+* [ ] Debouncing
+
+# 40. Cancellation and Lifecycle
+
+* [ ] `CancellationTokenSource`
+* [ ] Starting monitoring
+* [ ] Stopping monitoring
+* [ ] Disposing subscriptions
+* [ ] Closing ToolWindow
+* [ ] Extension shutdown
+* [ ] Process termination
+* [ ] Cleaning background workers
+
+# 41. Memory Management
+
+Especially relevant because you're making a memory analyzer:
+
+* [ ] Garbage collection basics
+* [ ] Strong references
+* [ ] Weak references
+* [ ] Event subscription leaks
+* [ ] Static events
+* [ ] `IDisposable`
+* [ ] Resource cleanup
+* [ ] Unmanaged resources
+
+# 42. DataGrid
+
+For method statistics, learn:
+
+* [ ] Columns
+* [ ] Binding
+* [ ] Sorting
+* [ ] Filtering
+* [ ] Selection
+* [ ] Custom cells
+* [ ] Virtualization
+
+Example eventual view:
+
+```text
+Method                 Calls    Avg     Total    Memory
+
+Calculate()             421     2ms     842ms     4MB
+Parse()                1230     .4ms    492ms     9MB
+Save()                   27     8ms     216ms     2MB
+```
+
+# 43. Filtering
+
+* [ ] `CollectionViewSource`
+* [ ] `ICollectionView`
+* [ ] Filtering
+* [ ] Sorting
+* [ ] Grouping
+* [ ] Search box filtering
+
+# 44. Selection State
+
+Learn ViewModel properties such as:
+
+```text
+SelectedMethod
+SelectedThread
+SelectedProcess
+SelectedTab
+SelectedTimeRange
+```
+
+and bind them through `SelectedItem`.
+
+# 45. Value Converters
+
+* [ ] `IValueConverter`
+* [ ] Bool → Visibility
+* [ ] Enum → text
+* [ ] Duration formatting
+* [ ] Bytes → KB/MB/GB
+* [ ] Date/time formatting
+
+# 46. WPF Resources and Styles
+
+Once functionality works:
+
+* [ ] `ResourceDictionary`
+* [ ] StaticResource
+* [ ] DynamicResource
+* [ ] Shared styles
+* [ ] Control styles
+* [ ] Visual Studio theme compatibility
+
+# 47. Visual Studio Theme Integration
+
+Important for a proper extension:
+
+* [ ] VS theme colors
+* [ ] Dark theme
+* [ ] Light theme
+* [ ] Theme changes
+* [ ] Avoid hardcoded colors
+* [ ] VS shell brushes/resources
+
+# 48. Debugging Extensions
+
+* [ ] Experimental instance
+* [ ] Start debugging extension
+* [ ] Breakpoints inside extension
+* [ ] Visual Studio ActivityLog
+* [ ] Output Window
+* [ ] Debug.WriteLine
+* [ ] Exceptions during package loading
+* [ ] Binding errors
+* [ ] Reset experimental instance
+
+# 49. VSIX Packaging
+
+* [ ] `.vsixmanifest`
+* [ ] Extension ID
+* [ ] Version
+* [ ] Publisher
+* [ ] Installation targets
+* [ ] Prerequisites
+* [ ] Assets
+* [ ] Building VSIX
+* [ ] Installing VSIX
+* [ ] Updating extension
+* [ ] Uninstalling extension
+
+# 50. Performance
+
+For your analyzer specifically:
+
+* [ ] Don't block Visual Studio UI thread
+* [ ] Avoid excessive allocations
+* [ ] Don't run expensive processing in event handlers
+* [ ] Use background processing
+* [ ] Batch UI changes
+* [ ] Avoid huge non-virtualized item lists
+* [ ] Profile your own extension
+* [ ] Dispose subscriptions
+* [ ] Avoid keeping Visual Studio objects unnecessarily
+
+# 51. Architecture You Should Eventually Be Able to Build
+
+```text
+                    Visual Studio
+                         |
+                  AnalyzerPackage
+                         |
+                   ToolWindowPane
+                         |
+                  AnalyzerControl
+                         |
+                    DataContext
+                         |
+                AnalyzerViewModel
+                 /      |       \
+                /       |        \
+        Commands   UI State   ObservableCollection
+                                 |
+                            MethodCall
+                                 |
+                              Children
+
+
+Running Application
+        |
+        ↓
+RuntimeTraceProvider
+        |
+        | events
+        ↓
+TraceQueue / Channel
+        |
+        ↓
+TraceProcessor
+        |
+        ↓
+CallTreeBuilder
+        |
+        ↓
+AnalyzerViewModel
+        |
+        ↓
+WPF Binding
+        |
+        ↓
+Tool Window
+```
+
+# 52. Recommended Learning Order
+
+* [ ] Events / delegates
+* [ ] WPF `DataContext`
+* [ ] Binding
+* [ ] `INotifyPropertyChanged`
+* [ ] `ObservableCollection<T>`
+* [ ] Nested objects
+* [ ] `DataTemplate`
+* [ ] `TreeView`
+* [ ] MVVM
+* [ ] `ICommand`
+* [ ] `ToolWindowPane`
+* [ ] `AsyncPackage`
+* [ ] VSSDK commands
+* [ ] Visual Studio threading
+* [ ] Visual Studio services
+* [ ] Solution/project/build events
+* [ ] Navigation APIs
+* [ ] Assembly / IL / PDB concepts
+* [ ] Runtime event provider architecture
+* [ ] Producer/consumer
+* [ ] `Channel<T>`
+* [ ] Thread-safe UI updating
+* [ ] Batching
+* [ ] Performance
+* [ ] VSIX packaging
+
+# 53. Minimum Milestone 1 — Basic Tool Window
+
+You should be able to create:
+
+* [ ] VSSDK extension
+* [ ] Command
+* [ ] ToolWindowPane
+* [ ] WPF UserControl
+* [ ] ViewModel
+* [ ] DataContext
+* [ ] Button
+* [ ] ListView
+* [ ] ObservableCollection
+* [ ] Add item command
+
+Result:
+
+```text
+Click button
+    ↓
+ViewModel command
+    ↓
+MethodCalls.Add(...)
+    ↓
+UI updates
+```
+
+# 54. Minimum Milestone 2 — Mutable Runtime Data
+
+* [ ] `MethodCall : INotifyPropertyChanged`
+* [ ] Change duration
+* [ ] Change memory
+* [ ] UI updates automatically
+* [ ] Select a method
+* [ ] Details panel shows selected method
+
+# 55. Minimum Milestone 3 — Event-Driven Data
+
+* [ ] Create `RuntimeTraceProvider`
+* [ ] Create custom `MethodCallEventArgs`
+* [ ] ViewModel subscribes
+* [ ] Provider raises events
+* [ ] Event adds method to collection
+* [ ] UI updates
+
+```text
+Provider
+   ↓ event
+ViewModel
+   ↓
+ObservableCollection
+   ↓
+ListView
+```
+
+# 56. Minimum Milestone 4 — Call Tree
+
+* [ ] `MethodNode`
+* [ ] `Children`
+* [ ] Recursive relationships
+* [ ] `TreeView`
+* [ ] `HierarchicalDataTemplate`
+
+Generate:
+
+```text
+A
+├── B
+│   ├── C
+│   └── D
+└── E
+```
+
+# 57. Minimum Milestone 5 — Background Runtime Events
+
+* [ ] Generate events on worker thread
+* [ ] Understand why direct collection mutation fails
+* [ ] Dispatch updates onto UI thread
+* [ ] Start/stop monitoring
+* [ ] Cancellation
+* [ ] Clean event unsubscription
+
+# 58. Minimum Milestone 6 — Real Analyzer Architecture
+
+* [ ] Trace provider
+* [ ] Raw trace event model
+* [ ] Queue/channel
+* [ ] Trace processor
+* [ ] Call-stack reconstruction
+* [ ] Per-thread state
+* [ ] Enter event
+* [ ] Exit event
+* [ ] Duration calculation
+* [ ] Parent-child relationships
+* [ ] Aggregated call count
+* [ ] Total duration
+* [ ] Self duration
+* [ ] UI representation
+
+# 59. Don't Spend Much Time on These Yet
+
+* [ ] Advanced custom WPF controls
+* [ ] Complex animations
+* [ ] Advanced dependency properties
+* [ ] Custom markup extensions
+* [ ] Advanced MEF internals
+* [ ] Roslyn analyzers
+* [ ] Full editor adornment system
+* [ ] Custom language services
+* [ ] Debugger API internals
+* [ ] Flame chart rendering
+
+Learn them only when the actual extension reaches the point where you need them.
+
+# 60. Your Immediate Next Topics
+
+Given what you've already covered, focus next on:
+
+* [ ] `INotifyPropertyChanged` from memory
+* [ ] `ObservableCollection<T>` from memory
+* [ ] Nested ViewModels
+* [ ] `DataTemplate` DataContext switching
+* [ ] `ICommand`
+* [ ] RelayCommand
+* [ ] `TreeView`
+* [ ] `HierarchicalDataTemplate`
+* [ ] `ToolWindowPane`
+* [ ] `AsyncPackage`
+* [ ] UI thread vs background thread
+* [ ] `ThreadHelper.JoinableTaskFactory`
+* [ ] Event-driven ViewModel updates
+
+Once you can build **a ToolWindow where fake ****`MethodEntered`**** / ****`MethodExited`**** events dynamically create a nested call tree**, you'll have the core classic-VSSDK/WPF knowledge needed before moving into the genuinely difficult part: collecting real runtime tracing data.
