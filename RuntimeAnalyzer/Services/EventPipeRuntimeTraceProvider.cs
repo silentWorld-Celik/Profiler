@@ -39,7 +39,11 @@ public sealed class EventPipeRuntimeTraceProvider : IRuntimeTraceProvider
     private const int MaximumSamplesPerSegment = 60;
     private const int MaximumStackDepth = 10;
 
-    public EventPipeRuntimeTraceProvider(VisualStudioDebugProcessService processService) => this.processService = processService;
+    public EventPipeRuntimeTraceProvider(VisualStudioDebugProcessService processService)
+    {
+        this.processService = processService;
+    }
+
     public event EventHandler<MethodTraceEventArgs>? TraceReceived;
     public string Description => targetProcessId == 0 ? "CLR EventPipe sampling" : $"CLR EventPipe sampling PID {targetProcessId}";
 
@@ -79,7 +83,11 @@ public sealed class EventPipeRuntimeTraceProvider : IRuntimeTraceProvider
                 activeSession = await new DiagnosticsClient(targetProcessId).StartEventPipeSessionAsync(providers, true, 256, token);
                 segmentOriginUtc = DateTime.UtcNow;
                 var memorySnapshots = new List<MemorySnapshot>();
-                using (var output = new FileStream(tracePath, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
+                using (var output = new FileStream(
+                    tracePath,
+                    FileMode.CreateNew,
+                    FileAccess.Write,
+                    FileShare.Read))
                 {
                     var copyTask = activeSession.EventStream.CopyToAsync(output, 81920, token);
                     var captureTimer = System.Diagnostics.Stopwatch.StartNew();
@@ -98,9 +106,16 @@ public sealed class EventPipeRuntimeTraceProvider : IRuntimeTraceProvider
                     catch (OperationCanceledException) { }
                     catch (InvalidOperationException) { }
                     StopActiveSession();
-                    try { await copyTask; } catch (OperationCanceledException) { }
+                    try
+                    {
+                        await copyTask;
+                    }
+                    catch (OperationCanceledException) { }
                 }
-                activeSession.Dispose(); activeSession = null;
+
+                activeSession.Dispose();
+                activeSession = null;
+
                 if (new FileInfo(tracePath).Length > 0)
                 {
                     etlxPath = TraceLog.CreateFromEventPipeDataFile(tracePath);
@@ -111,8 +126,11 @@ public sealed class EventPipeRuntimeTraceProvider : IRuntimeTraceProvider
             catch (ServerNotAvailableException ex) { throw CreateAttachException(ex); }
             finally
             {
-                activeSession?.Dispose(); activeSession = null;
-                TryDelete(tracePath); if (etlxPath != null) TryDelete(etlxPath);
+                activeSession?.Dispose();
+                activeSession = null;
+                TryDelete(tracePath);
+
+                if (etlxPath != null) TryDelete(etlxPath);
             }
         }
     }
@@ -177,9 +195,31 @@ public sealed class EventPipeRuntimeTraceProvider : IRuntimeTraceProvider
         pendingAllocatedBytes.TryRemove(sample.ThreadID, out var allocatedBytes);
         var memoryBefore = FindMemory(memorySnapshots, Math.Max(0, sample.TimeStampRelativeMSec - elapsedMs));
         var memoryAfter = FindMemory(memorySnapshots, sample.TimeStampRelativeMSec);
-        foreach (var frame in frames) Publish(TraceEventType.MethodEnter, frame, sample.ThreadID, timestamp, memoryBefore, memoryBefore, 0, 0);
+        foreach (var frame in frames)
+        {
+            Publish(
+                TraceEventType.MethodEnter,
+                frame,
+                sample.ThreadID,
+                timestamp,
+                memoryBefore,
+                memoryBefore,
+                0,
+                0);
+        }
+
         for (var i = frames.Count - 1; i >= 0; i--)
-            Publish(TraceEventType.MethodExit, frames[i], sample.ThreadID, end, memoryBefore, memoryAfter, memoryAfter - memoryBefore, allocatedBytes);
+        {
+            Publish(
+                TraceEventType.MethodExit,
+                frames[i],
+                sample.ThreadID,
+                end,
+                memoryBefore,
+                memoryAfter,
+                memoryAfter - memoryBefore,
+                allocatedBytes);
+        }
     }
 
     private static bool IsApplicationFrame(string method)
@@ -210,27 +250,53 @@ public sealed class EventPipeRuntimeTraceProvider : IRuntimeTraceProvider
     {
         if (snapshots.Count == 0) return 0;
         var closest = snapshots[0];
-        for (var i = 1; i < snapshots.Count && snapshots[i].TimeMs <= timeMs; i++) closest = snapshots[i];
+        for (var i = 1; i < snapshots.Count && snapshots[i].TimeMs <= timeMs; i++)
+        {
+            closest = snapshots[i];
+        }
+
         return closest.PrivateBytes;
     }
 
-    private void Publish(TraceEventType type, FrameInfo frame, int threadId, DateTime timestamp, long memoryBefore, long memoryAfter, long memoryDelta, long allocatedBytes)
+    private void Publish(
+        TraceEventType type,
+        FrameInfo frame,
+        int threadId,
+        DateTime timestamp,
+        long memoryBefore,
+        long memoryAfter,
+        long memoryDelta,
+        long allocatedBytes)
     {
         var fullName = frame.FullName;
         var split = fullName.LastIndexOf('.');
-        TraceReceived?.Invoke(this, new MethodTraceEventArgs(new RuntimeAnalyzer.Models.TraceEvent
+        var traceEvent = new RuntimeAnalyzer.Models.TraceEvent
         {
-            EventType = type, MethodId = fullName,
+            EventType = type,
+            MethodId = fullName,
             ClassName = split > 0 ? fullName.Substring(0, split) : "Managed",
             MethodName = split > 0 ? fullName.Substring(split + 1) : fullName,
-            ThreadId = threadId, Timestamp = timestamp, FileName = frame.FileName, LineNumber = frame.LineNumber,
-            MemoryBefore = memoryBefore, MemoryAfter = memoryAfter, MemoryDelta = memoryDelta, AllocatedBytes = allocatedBytes
-        }));
+            ThreadId = threadId,
+            Timestamp = timestamp,
+            FileName = frame.FileName,
+            LineNumber = frame.LineNumber,
+            MemoryBefore = memoryBefore,
+            MemoryAfter = memoryAfter,
+            MemoryDelta = memoryDelta,
+            AllocatedBytes = allocatedBytes
+        };
+
+        TraceReceived?.Invoke(this, new MethodTraceEventArgs(traceEvent));
     }
 
     private sealed class FrameInfo
     {
-        public FrameInfo(string fullName, string? fileName, int? lineNumber) { FullName = fullName; FileName = fileName; LineNumber = lineNumber; }
+        public FrameInfo(string fullName, string? fileName, int? lineNumber)
+        {
+            FullName = fullName;
+            FileName = fileName;
+            LineNumber = lineNumber;
+        }
         public string FullName { get; }
         public string? FileName { get; }
         public int? LineNumber { get; }
@@ -238,7 +304,11 @@ public sealed class EventPipeRuntimeTraceProvider : IRuntimeTraceProvider
 
     private sealed class MemorySnapshot
     {
-        public MemorySnapshot(double timeMs, long privateBytes) { TimeMs = timeMs; PrivateBytes = privateBytes; }
+        public MemorySnapshot(double timeMs, long privateBytes)
+        {
+            TimeMs = timeMs;
+            PrivateBytes = privateBytes;
+        }
         public double TimeMs { get; }
         public long PrivateBytes { get; }
     }
@@ -248,20 +318,54 @@ public sealed class EventPipeRuntimeTraceProvider : IRuntimeTraceProvider
         linkedCts?.Cancel();
         // EventPipe Stop may wait for CLR rundown. Never execute it on Visual Studio's UI thread.
         await Task.Run(StopActiveSession);
-        try { if (processingTask != null) await processingTask; }
+        try
+        {
+            if (processingTask != null) await processingTask;
+        }
         catch (OperationCanceledException) { }
-        finally { processingTask = null; linkedCts?.Dispose(); linkedCts = null; targetProcessId = 0; }
+        finally
+        {
+            processingTask = null;
+            linkedCts?.Dispose();
+            linkedCts = null;
+            targetProcessId = 0;
+        }
     }
 
     private void StopActiveSession()
     {
         if (Interlocked.CompareExchange(ref sessionStopInProgress, 1, 0) != 0) return;
-        try { activeSession?.Stop(); }
+        try
+        {
+            activeSession?.Stop();
+        }
         catch (ServerNotAvailableException) { }
         catch (EndOfStreamException) { }
-        finally { Interlocked.Exchange(ref sessionStopInProgress, 0); }
+        finally
+        {
+            Interlocked.Exchange(ref sessionStopInProgress, 0);
+        }
     }
-    private InvalidOperationException CreateAttachException(Exception inner) => new($"Could not collect CLR data from PID {targetProcessId}. The target must be .NET Core 3.0 or newer and diagnostics must be enabled.", inner);
-    private static void TryDelete(string path) { try { if (File.Exists(path)) File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
-    public void Dispose() { linkedCts?.Cancel(); StopActiveSession(); activeSession?.Dispose(); linkedCts?.Dispose(); }
+
+    private InvalidOperationException CreateAttachException(Exception inner) => new(
+        $"Could not collect CLR data from PID {targetProcessId}. The target must be .NET Core 3.0 or newer and diagnostics must be enabled.",
+        inner);
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    public void Dispose()
+    {
+        linkedCts?.Cancel();
+        StopActiveSession();
+        activeSession?.Dispose();
+        linkedCts?.Dispose();
+    }
 }
