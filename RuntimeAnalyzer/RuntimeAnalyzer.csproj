@@ -5,6 +5,7 @@
     <RootNamespace>RuntimeAnalyzer</RootNamespace><AssemblyName>RuntimeAnalyzer</AssemblyName>
     <GeneratePkgDefFile>true</GeneratePkgDefFile><UseCodebase>true</UseCodebase><IncludeAssemblyInVSIXContainer>true</IncludeAssemblyInVSIXContainer>
     <IncludeDebugSymbolsInVSIXContainer>true</IncludeDebugSymbolsInVSIXContainer><CopyBuildOutputToOutputDirectory>true</CopyBuildOutputToOutputDirectory>
+    <DeployExtension Condition="'$(DeployExtension)' == ''">false</DeployExtension>
     <StartAction>Program</StartAction><StartProgram>$(DevEnvDir)devenv.exe</StartProgram><StartArguments>/rootsuffix Exp</StartArguments>
   </PropertyGroup>
   <ItemGroup>
@@ -21,7 +22,7 @@
     <VSCTCompile Include="Commands.vsct"><ResourceName>Menus.ctmenu</ResourceName></VSCTCompile>
     <Content Include="source.extension.vsixmanifest"><IncludeInVSIX>true</IncludeInVSIX></Content>
     <Content Include="Visualization\**\*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory><IncludeInVSIX>true</IncludeInVSIX></Content>
-    <!-- Legacy VSIX packaging does not reliably discover transitive PackageReference outputs. -->
+    <!-- Include all required managed and native dependencies in the VSIX container -->
     <VSIXSourceItem Include="$(TargetDir)Microsoft.Bcl.AsyncInterfaces.dll"><TargetPath>Microsoft.Bcl.AsyncInterfaces.dll</TargetPath></VSIXSourceItem>
     <VSIXSourceItem Include="$(TargetDir)System.Buffers.dll"><TargetPath>System.Buffers.dll</TargetPath></VSIXSourceItem>
     <VSIXSourceItem Include="$(TargetDir)System.Memory.dll"><TargetPath>System.Memory.dll</TargetPath></VSIXSourceItem>
@@ -29,8 +30,23 @@
     <VSIXSourceItem Include="$(TargetDir)System.Runtime.CompilerServices.Unsafe.dll"><TargetPath>System.Runtime.CompilerServices.Unsafe.dll</TargetPath></VSIXSourceItem>
     <VSIXSourceItem Include="$(TargetDir)System.Threading.Tasks.Extensions.dll"><TargetPath>System.Threading.Tasks.Extensions.dll</TargetPath></VSIXSourceItem>
     <VSIXSourceItem Include="$(TargetDir)System.ValueTuple.dll"><TargetPath>System.ValueTuple.dll</TargetPath></VSIXSourceItem>
+    <VSIXSourceItem Include="$(TargetDir)System.Collections.Immutable.dll"><TargetPath>System.Collections.Immutable.dll</TargetPath></VSIXSourceItem>
+    <VSIXSourceItem Include="$(TargetDir)System.Reflection.Metadata.dll"><TargetPath>System.Reflection.Metadata.dll</TargetPath></VSIXSourceItem>
+    <VSIXSourceItem Include="$(TargetDir)Microsoft.Win32.Registry.dll"><TargetPath>Microsoft.Win32.Registry.dll</TargetPath></VSIXSourceItem>
+    <VSIXSourceItem Include="$(TargetDir)System.Security.AccessControl.dll"><TargetPath>System.Security.AccessControl.dll</TargetPath></VSIXSourceItem>
+    <VSIXSourceItem Include="$(TargetDir)System.Security.Principal.Windows.dll"><TargetPath>System.Security.Principal.Windows.dll</TargetPath></VSIXSourceItem>
+    <VSIXSourceItem Include="$(TargetDir)amd64\**\*"><TargetPath>amd64\%(RecursiveDir)%(Filename)%(Extension)</TargetPath></VSIXSourceItem>
+    <VSIXSourceItem Include="$(TargetDir)arm64\**\*"><TargetPath>arm64\%(RecursiveDir)%(Filename)%(Extension)</TargetPath></VSIXSourceItem>
+    <VSIXSourceItem Include="$(TargetDir)x86\**\*"><TargetPath>x86\%(RecursiveDir)%(Filename)%(Extension)</TargetPath></VSIXSourceItem>
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk.WindowsDesktop" />
   <!-- The classic VSSDK targets must load after the .NET SDK has established output paths. -->
   <Import Project="$(PkgMicrosoft_VSSDK_BuildTools)\tools\vssdk\Microsoft.VsSDK.targets" Condition="Exists('$(PkgMicrosoft_VSSDK_BuildTools)\tools\vssdk\Microsoft.VsSDK.targets')" />
+  <Target Name="CopyVsixToDist" AfterTargets="CreateVsixContainer">
+    <ItemGroup>
+      <VsixFile Include="$(TargetDir)*.vsix" />
+    </ItemGroup>
+    <MakeDir Directories="$(MSBuildProjectDirectory)\dist" />
+    <Copy SourceFiles="@(VsixFile)" DestinationFolder="$(MSBuildProjectDirectory)\dist" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
