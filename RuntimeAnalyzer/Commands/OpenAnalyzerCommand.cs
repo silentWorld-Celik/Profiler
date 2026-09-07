@@ -14,7 +14,9 @@ internal sealed class OpenAnalyzerCommand
     private OpenAnalyzerCommand(AsyncPackage package, OleMenuCommandService commands)
     {
         this.package = package;
-        commands.AddCommand(new MenuCommand((_, _) => _ = package.JoinableTaskFactory.RunAsync(ShowAsync), new CommandID(CommandSet, CommandId)));
+        var menuCommandId = new CommandID(CommandSet, CommandId);
+        var menuItem = new OleMenuCommand((_, _) => _ = package.JoinableTaskFactory.RunAsync(ShowAsync), menuCommandId);
+        commands.AddCommand(menuItem);
     }
     public static async Task InitializeAsync(AsyncPackage package)
     {

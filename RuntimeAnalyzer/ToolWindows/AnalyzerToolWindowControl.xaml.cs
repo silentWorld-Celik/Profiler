@@ -19,6 +19,7 @@ public partial class AnalyzerToolWindowControl : UserControl, IDisposable
 {
     private readonly VisualizationService visualization = new();
     private readonly DispatcherTimer refreshTimer;
+    private bool combinedReady;
     private bool analyzerReady;
     private bool memoryReady;
     private bool dirty;
@@ -32,6 +33,10 @@ public partial class AnalyzerToolWindowControl : UserControl, IDisposable
             "RuntimeAnalyzer",
             "WebView2");
 
+        CombinedWebView.CreationProperties = new CoreWebView2CreationProperties
+        {
+            UserDataFolder = userDataFolder
+        };
         AnalyzerWebView.CreationProperties = new CoreWebView2CreationProperties
         {
             UserDataFolder = userDataFolder
@@ -59,6 +64,12 @@ public partial class AnalyzerToolWindowControl : UserControl, IDisposable
         {
             Directory.CreateDirectory(AnalyzerWebView.CreationProperties.UserDataFolder);
             var folder = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, "Visualization");
+
+            await CombinedWebView.EnsureCoreWebView2Async();
+            CombinedWebView.CoreWebView2.SetVirtualHostNameToFolderMapping("runtimeanalyzer.local", folder, CoreWebView2HostResourceAccessKind.DenyCors);
+            CombinedWebView.CoreWebView2.WebMessageReceived += OnWebMessageReceived;
+            CombinedWebView.Source = new Uri("https://runtimeanalyzer.local/combined.html");
+            combinedReady = true;
 
             await AnalyzerWebView.EnsureCoreWebView2Async();
             AnalyzerWebView.CoreWebView2.SetVirtualHostNameToFolderMapping("runtimeanalyzer.local", folder, CoreWebView2HostResourceAccessKind.DenyCors);
@@ -99,10 +110,16 @@ public partial class AnalyzerToolWindowControl : UserControl, IDisposable
 
     private void RefreshTimerOnTick(object? sender, EventArgs e)
     {
-        if ((!analyzerReady && !memoryReady) || !dirty || ViewModel == null) return;
+        if ((!combinedReady && !analyzerReady && !memoryReady) || !dirty || ViewModel == null) return;
         dirty = false;
 
         var message = visualization.CreateMessage(ViewModel.RootMethods);
+
+        if (combinedReady && CombinedWebView.CoreWebView2 != null)
+        {
+            CombinedWebView.CoreWebView2.PostWebMessageAsJson(message);
+        }
+
         if (analyzerReady && AnalyzerWebView.CoreWebView2 != null)
         {
             AnalyzerWebView.CoreWebView2.PostWebMessageAsJson(message);
@@ -164,6 +181,11 @@ public partial class AnalyzerToolWindowControl : UserControl, IDisposable
             ViewModel.VisualizationInvalidated -= OnVisualizationInvalidated;
         }
 
+        if (CombinedWebView.CoreWebView2 != null)
+        {
+            CombinedWebView.CoreWebView2.WebMessageReceived -= OnWebMessageReceived;
+        }
+
         if (AnalyzerWebView.CoreWebView2 != null)
         {
             AnalyzerWebView.CoreWebView2.WebMessageReceived -= OnWebMessageReceived;
@@ -174,6 +196,7 @@ public partial class AnalyzerToolWindowControl : UserControl, IDisposable
             MemoryWebView.CoreWebView2.WebMessageReceived -= OnWebMessageReceived;
         }
 
+        CombinedWebView.Dispose();
         AnalyzerWebView.Dispose();
         MemoryWebView.Dispose();
     }

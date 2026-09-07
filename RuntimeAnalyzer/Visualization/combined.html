@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Combined Flame &amp; Memory Analyzer</title>
+  <link rel="stylesheet" href="combined.css">
+  <script src="d3.min.js"></script>
+</head>
+<body>
+  <div id="header-bar">
+    <div class="legend-item"><span class="legend-box flame-legend"></span> Flame Chart (Bottom-Up Call Stacks)</div>
+    <div class="legend-item"><span class="legend-line memory-legend"></span> Memory Change Line (+ / - Delta)</div>
+  </div>
+  <div id="empty">Press Start or run an analyzed execution to view the combined trace.</div>
+  <div id="chart-scroll">
+    <svg id="combined-chart"></svg>
+  </div>
+  <div id="tooltip"></div>
+  <script src="combined.js"></script>
+</body>
+</html>

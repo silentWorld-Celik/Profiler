@@ -1,22 +1,21 @@
 # 1. C# Foundations Required for VSSDK
 
 * [ ] LINQ basics
-
 * [ ] `IDisposable`
 
 # 2. WPF Fundamentals
 
-* [ ] Understand what WPF is
-* [ ] XAML syntax
-* [ ] `UserControl`
-* [ ] `Window`
+* [ + ] Understand what WPF is
+* [ + ] XAML syntax
+* [ + ] `UserControl`
+* [ + ] `Window`
 * [ ] `Grid`
 * [ ] `StackPanel`
 * [ ] `DockPanel`
 * [ ] `Border`
-* [ ] `TextBlock`
-* [ ] `TextBox`
-* [ ] `Button`
+* [ + ] `TextBlock`
+* [ + ] `TextBox`
+* [ + ] `Button`
 * [ ] `ListView`
 * [ ] `ListBox`
 * [ ] `TreeView`
