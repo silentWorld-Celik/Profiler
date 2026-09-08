@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
-  <Metadata><Identity Id="RuntimeAnalyzer.52b526e8-cb24-476f-99c6-330f8cc58d07" Version="1.1.0" Language="en-US" Publisher="Runtime Analyzer" /><DisplayName>Runtime Analyzer</DisplayName><Description xml:space="preserve">Real CLR EventPipe sampled-stack analyzer for active .NET debug sessions.</Description></Metadata>
+  <Metadata><Identity Id="RuntimeAnalyzer.52b526e8-cb24-476f-99c6-330f8cc58d07" Version="1.1.1" Language="en-US" Publisher="Runtime Analyzer" /><DisplayName>Runtime Analyzer</DisplayName><Description xml:space="preserve">Real CLR EventPipe sampled-stack analyzer for active .NET debug sessions.</Description></Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,19.0)"><ProductArchitecture>amd64</ProductArchitecture></InstallationTarget>
     <InstallationTarget Id="Microsoft.VisualStudio.Pro" Version="[17.0,19.0)"><ProductArchitecture>amd64</ProductArchitecture></InstallationTarget>
